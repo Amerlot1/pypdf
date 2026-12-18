@@ -182,3 +182,9 @@ def test_indirect_object__int() -> None:
     reference = writer._add_object(NumberObject(42))
     assert isinstance(reference, IndirectObject)
     assert int(reference) == 42
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "-inf"])
+def test_float_object__rejects_non_finite_values(value: str) -> None:
+    with pytest.raises(TypeError, match="FloatObject requires a finite number"):
+        FloatObject(value)
