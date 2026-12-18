@@ -30,7 +30,7 @@ import hashlib
 import re
 import sys
 from collections.abc import Callable, Sequence
-from math import log10
+from math import isfinite, log10
 from struct import iter_unpack
 from typing import Any, ClassVar, Optional, TypeGuard, Union, cast
 
@@ -484,7 +484,6 @@ class FloatObject(float, PdfObject):
     ) -> Self:
         try:
             value = float(value)
-            return float.__new__(cls, value)
         except MemoryError:  # pragma: no cover  # TODO: BLE001
             raise
         except Exception as exception:
@@ -497,6 +496,10 @@ class FloatObject(float, PdfObject):
                 value=value,
             )
             return float.__new__(cls, 0.0)
+
+        if not isfinite(value):
+            raise TypeError("FloatObject requires a finite number")
+        return float.__new__(cls, value)
 
     def clone(
         self,
