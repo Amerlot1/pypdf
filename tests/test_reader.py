@@ -126,6 +126,21 @@ def test_read_metadata_title_is_utf8():
         assert title == "Microsoft Word - トランスバース社買収電話会議英語Final.docx"
 
 
+def test_read_metadata_empty_title_is_not_missing():
+    """An explicitly empty /Title is distinct from an absent /Title."""
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    writer.add_metadata({"/Title": ""})
+    buffer = BytesIO()
+    writer.write(buffer)
+    buffer.seek(0)
+
+    metadata = PdfReader(buffer).metadata
+    assert metadata is not None
+    assert metadata.title == ""
+    assert metadata.title_raw == ""
+
+
 @pytest.mark.enable_socket
 def test_read_utf8_text_strings():
     """UTF-8 text strings with a byte order mark, see ISO 32000-2:2020, 7.9.2.2.1."""
